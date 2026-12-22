@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-label="Authentication and request flow diagram">
+  <defs>
+    <linearGradient id="head" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0f2a5c"/><stop offset="1" stop-color="#0e9f8a"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#155e9c"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="600" fill="#f4f8fc"/>
+  <rect width="1200" height="84" fill="url(#head)"/>
+  <text x="60" y="53" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#ffffff">Auth &amp; Request Flow</text>
+  <text x="1140" y="53" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#d7ecff">Salted scrypt passwords · expiring bearer tokens</text>
+
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <!-- Step cards -->
+    <g>
+      <rect x="50" y="130" width="240" height="170" rx="16" fill="#ffffff" stroke="#c9dcee" stroke-width="2"/>
+      <circle cx="92" cy="172" r="20" fill="#155e9c"/><text x="92" y="180" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">1</text>
+      <text x="126" y="180" font-size="20" font-weight="700" fill="#0f2a5c">Register / Login</text>
+      <text x="74" y="216" font-size="15" fill="#4a637f">POST /auth/register</text>
+      <text x="74" y="240" font-size="15" fill="#4a637f">Password hashed with</text>
+      <text x="74" y="262" font-size="15" fill="#4a637f">scrypt + random salt.</text>
+      <text x="74" y="284" font-size="15" fill="#4a637f">First user becomes admin.</text>
+    </g>
+    <g>
+      <rect x="350" y="130" width="240" height="170" rx="16" fill="#ffffff" stroke="#c9dcee" stroke-width="2"/>
+      <circle cx="392" cy="172" r="20" fill="#155e9c"/><text x="392" y="180" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">2</text>
+      <text x="426" y="180" font-size="20" font-weight="700" fill="#0f2a5c">Receive token</text>
+      <text x="374" y="216" font-size="15" fill="#4a637f">Opaque 32-byte token,</text>
+      <text x="374" y="240" font-size="15" fill="#4a637f">stored server-side with</text>
+      <text x="374" y="262" font-size="15" fill="#4a637f">an expiry (default 24 h).</text>
+      <text x="374" y="284" font-size="15" fill="#4a637f">Logout revokes it.</text>
+    </g>
+    <g>
+      <rect x="650" y="130" width="240" height="170" rx="16" fill="#ffffff" stroke="#c9dcee" stroke-width="2"/>
+      <circle cx="692" cy="172" r="20" fill="#155e9c"/><text x="692" y="180" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">3</text>
+      <text x="726" y="180" font-size="20" font-weight="700" fill="#0f2a5c">Call the API</text>
+      <text x="674" y="216" font-size="15" fill="#4a637f">Authorization: Bearer …</text>
+      <text x="674" y="240" font-size="15" fill="#4a637f">Middleware checks token,</text>
+      <text x="674" y="262" font-size="15" fill="#4a637f">expiry and role before</text>
+      <text x="674" y="284" font-size="15" fill="#4a637f">the controller runs.</text>
+    </g>
+    <g>
+      <rect x="950" y="130" width="200" height="170" rx="16" fill="#e6f7f3" stroke="#0e9f8a" stroke-width="2"/>
+      <circle cx="992" cy="172" r="20" fill="#0e9f8a"/><text x="992" y="180" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">4</text>
+      <text x="1026" y="180" font-size="20" font-weight="700" fill="#0f2a5c">Response</text>
+      <text x="974" y="216" font-size="15" fill="#4a637f">Consistent JSON:</text>
+      <text x="974" y="240" font-size="15" fill="#4a637f">{ data, pagination }</text>
+      <text x="974" y="262" font-size="15" fill="#4a637f">or { error: { code,</text>
+      <text x="974" y="284" font-size="15" fill="#4a637f">message, details } }</text>
+    </g>
+    <line x1="294" y1="215" x2="342" y2="215" stroke="#155e9c" stroke-width="3" marker-end="url(#arrow)"/>
+    <line x1="594" y1="215" x2="642" y2="215" stroke="#155e9c" stroke-width="3" marker-end="url(#arrow)"/>
+    <line x1="894" y1="215" x2="942" y2="215" stroke="#155e9c" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <!-- Example response panel -->
+    <rect x="50" y="348" width="1100" height="196" rx="16" fill="#0b1e3d"/>
+    <circle cx="84" cy="380" r="7" fill="#ff6b6b"/><circle cx="110" cy="380" r="7" fill="#f7c948"/><circle cx="136" cy="380" r="7" fill="#2ecc71"/>
+    <text x="164" y="387" font-size="16" fill="#8fb8dd">Example — POST /projects  →  201 Created</text>
+    <g font-family="Consolas, Menlo, monospace" font-size="17" fill="#d7ecff">
+      <text x="84" y="428">{ "data": { "project": {</text>
+      <text x="116" y="456">"id": "…", "name": "Website Relaunch", "status": "active",</text>
+      <text x="116" y="484">"ownerId": "…", "memberIds": ["…"], "createdAt": "2026-12-22T…" } } }</text>
+      <text x="84" y="518" fill="#7ee8d2">// Errors always use: { "error": { "code", "message", "details" } }</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-label="Layered architecture diagram">
+  <defs>
+    <linearGradient id="head" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0f2a5c"/><stop offset="1" stop-color="#0e9f8a"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#155e9c"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="640" fill="#f4f8fc"/>
+  <rect width="1200" height="84" fill="url(#head)"/>
+  <text x="60" y="53" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#ffffff">Layered Architecture</text>
+  <text x="1140" y="53" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#d7ecff">Each layer only talks to the one below it</text>
+
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <!-- Client -->
+    <rect x="60" y="116" width="250" height="92" rx="16" fill="#ffffff" stroke="#c9dcee" stroke-width="2"/>
+    <text x="185" y="154" text-anchor="middle" font-size="22" font-weight="700" fill="#0f2a5c">Client</text>
+    <text x="185" y="184" text-anchor="middle" font-size="16" fill="#4a637f">curl · fetch · any HTTP client</text>
+
+    <!-- App / router -->
+    <rect x="370" y="116" width="330" height="92" rx="16" fill="#e8f3fd" stroke="#155e9c" stroke-width="2"/>
+    <text x="535" y="150" text-anchor="middle" font-size="22" font-weight="700" fill="#0f2a5c">App &amp; Router</text>
+    <text x="535" y="178" text-anchor="middle" font-size="16" fill="#4a637f">src/app.js · src/routes/</text>
+    <text x="535" y="198" text-anchor="middle" font-size="15" fill="#4a637f">Route matching · 404 / 405 handling</text>
+
+    <!-- Middleware -->
+    <rect x="760" y="116" width="380" height="92" rx="16" fill="#e6f7f3" stroke="#0e9f8a" stroke-width="2"/>
+    <text x="950" y="150" text-anchor="middle" font-size="22" font-weight="700" fill="#0f2a5c">Middleware</text>
+    <text x="950" y="178" text-anchor="middle" font-size="16" fill="#4a637f">Auth (bearer token) · Validation</text>
+    <text x="950" y="198" text-anchor="middle" font-size="15" fill="#4a637f">Request logging · Central error handler</text>
+
+    <line x1="312" y1="162" x2="362" y2="162" stroke="#155e9c" stroke-width="3" marker-end="url(#arrow)"/>
+    <line x1="702" y1="162" x2="752" y2="162" stroke="#155e9c" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <!-- Controllers -->
+    <rect x="190" y="258" width="820" height="88" rx="16" fill="#ffffff" stroke="#c9dcee" stroke-width="2"/>
+    <text x="600" y="292" text-anchor="middle" font-size="22" font-weight="700" fill="#0f2a5c">Controllers — src/controllers/</text>
+    <text x="600" y="322" text-anchor="middle" font-size="16" fill="#4a637f">Parse &amp; validate input · call a service · shape the JSON response (no business rules here)</text>
+
+    <!-- Services -->
+    <rect x="190" y="388" width="820" height="88" rx="16" fill="#ffffff" stroke="#c9dcee" stroke-width="2"/>
+    <text x="600" y="422" text-anchor="middle" font-size="22" font-weight="700" fill="#0f2a5c">Services — src/services/</text>
+    <text x="600" y="452" text-anchor="middle" font-size="16" fill="#4a637f">Business rules · ownership &amp; role checks · cascade deletes · filtering, sorting, pagination</text>
+
+    <!-- Models -->
+    <rect x="190" y="518" width="820" height="88" rx="16" fill="#0f2a5c"/>
+    <text x="600" y="552" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff">Models / Repositories — src/models/</text>
+    <text x="600" y="582" text-anchor="middle" font-size="16" fill="#bfe3ff">In-memory collections behind a storage interface — swappable for SQLite / Postgres / MongoDB</text>
+
+    <line x1="950" y1="210" x2="950" y2="240" stroke="#155e9c" stroke-width="3"/>
+    <line x1="950" y1="240" x2="606" y2="240" stroke="#155e9c" stroke-width="3"/>
+    <line x1="600" y1="240" x2="600" y2="250" stroke="#155e9c" stroke-width="3" marker-end="url(#arrow)"/>
+    <line x1="600" y1="348" x2="600" y2="380" stroke="#155e9c" stroke-width="3" marker-end="url(#arrow)"/>
+    <line x1="600" y1="478" x2="600" y2="510" stroke="#155e9c" stroke-width="3" marker-end="url(#arrow)"/>
+  </g>
+</svg>
