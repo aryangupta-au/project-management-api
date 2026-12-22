@@ -35,7 +35,7 @@ function createApp() {
     const startedAt = Date.now();
     res.on('finish', () => requestLogger(req, res, startedAt));
     try {
-      const url = new URL(req.url, 'http://localhost');
+      const url = new URL(req.url || '/', 'http://localhost');
       const pathname = url.pathname.replace(/\/+$/, '') || '/';
 
       let matchedPath = false;
@@ -45,7 +45,11 @@ function createApp() {
         matchedPath = true;
         if (route.method !== req.method) continue;
 
-        const ctx = { req, res, params, searchParams: url.searchParams, body: {}, user: null, token: null };
+        const ctx = {
+          req, res, params, searchParams: url.searchParams, body: {},
+          user: /** @type {import('./types').UserRecord | null} */ (null),
+          token: /** @type {string | null} */ (null),
+        };
         if (route.auth) {
           ctx.user = authenticate(req);
           ctx.token = (req.headers.authorization || '').split(' ')[1];

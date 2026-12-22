@@ -4,6 +4,12 @@ const { store } = require('../models/store');
 const { newId } = require('../utils/password');
 const { notFound, forbidden, badRequest } = require('../utils/errors');
 const { applyListQuery } = require('../utils/pagination');
+const {
+  cache, invalidate, buildListCacheKey, PROJECT_LIST_PREFIX, TASK_LIST_PREFIX,
+} = require('../cache');
+
+/** @typedef {import('../types').Project} Project */
+/** @typedef {import('../types').PublicUser} PublicUser */
 
 const PROJECT_STATUSES = ['active', 'on_hold', 'completed', 'archived'];
 
@@ -26,10 +32,16 @@ function assertMemberIdsExist(memberIds = []) {
   }
 }
 
-function createProject(user, { name, description = '', status = 'active', memberIds = [] }) {
+/**
+ * @param {import('../types').PublicUser} user
+ * @param {import('../types').CreateProjectInput} input
+ * @returns {Promise<Project>}
+ */
+async function createProject(user, input) {
+  const { name, description = '', status = 'active', memberIds = [] } = input;
   assertMemberIdsExist(memberIds);
   const now = new Date().toISOString();
-  return store.projects.insert({
+  const project = store.projects.insert({
     id: newId(),
     name: name.trim(),
     description,
@@ -39,12 +51,29 @@ function createProject(user, { name, description = '', status = 'active', member
     createdAt: now,
     updatedAt: now,
   });
+  await invalidate(PROJECT_LIST_PREFIX, TASK_LIST_PREFIX);
+  return project;
 }
 
-function listProjects(user, query, filters = {}) {
+/**
+ * List projects visible to the caller. Results are cached per user
+ * (visibility depends on ownership/membership/role) and invalidated on
+ * any project or task write; see src/cache/index.js for the policy.
+ *
+ * @param {PublicUser} user
+ * @param {import('../types').ListQuery} query
+ * @param {import('../types').ProjectListFilters} [filters]
+ * @returns {Promise<import('../types').PaginatedResult<Project>>}
+ */
+async function listProjects(user, query, filters = {}) {
+  const key = buildListCacheKey('projects:list', user, query, filters);
+  const cached = await cache.get(key);
+  if (cached) return cached;
   let projects = store.projects.findWhere((p) => canAccess(user, p));
   if (filters.status) projects = projects.filter((p) => p.status === filters.status);
-  return applyListQuery(projects, query, ['name', 'description']);
+  const result = applyListQuery(projects, query, ['name', 'description']);
+  await cache.set(key, result);
+  return result;
 }
 
 function getProject(user, projectId) {
@@ -53,7 +82,7 @@ function getProject(user, projectId) {
   return project;
 }
 
-function updateProject(user, projectId, patch) {
+async function updateProject(user, projectId, patch) {
   const project = getProjectOr404(projectId);
   if (!canManage(user, project)) throw forbidden('Only the project owner or an admin can update this project');
   if (patch.memberIds) assertMemberIdsExist(patch.memberIds);
@@ -62,10 +91,12 @@ function updateProject(user, projectId, patch) {
     if (patch[field] !== undefined) allowed[field] = patch[field];
   }
   if (allowed.name) allowed.name = allowed.name.trim();
-  return store.projects.update(projectId, { ...allowed, updatedAt: new Date().toISOString() });
+  const updated = store.projects.update(projectId, { ...allowed, updatedAt: new Date().toISOString() });
+  await invalidate(PROJECT_LIST_PREFIX, TASK_LIST_PREFIX);
+  return updated;
 }
 
-function deleteProject(user, projectId) {
+async function deleteProject(user, projectId) {
   const project = getProjectOr404(projectId);
   if (!canManage(user, project)) throw forbidden('Only the project owner or an admin can delete this project');
   // Cascade: remove the project's tasks and their comments.
@@ -76,6 +107,7 @@ function deleteProject(user, projectId) {
     store.tasks.delete(task.id);
   }
   store.projects.delete(projectId);
+  await invalidate(PROJECT_LIST_PREFIX, TASK_LIST_PREFIX);
 }
 
 module.exports = {

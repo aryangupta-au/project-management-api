@@ -5,6 +5,9 @@ const { newId } = require('../utils/password');
 const { notFound, forbidden, badRequest } = require('../utils/errors');
 const { applyListQuery } = require('../utils/pagination');
 const projectService = require('./projectService');
+const { cache, invalidate, buildListCacheKey, TASK_LIST_PREFIX } = require('../cache');
+
+/** @typedef {import('../types').Task} Task */
 
 const TASK_STATUSES = ['todo', 'in_progress', 'in_review', 'done'];
 const TASK_PRIORITIES = ['low', 'medium', 'high', 'urgent'];
@@ -29,11 +32,11 @@ function assertAssigneeExists(assigneeId) {
   }
 }
 
-function createTask(user, projectId, input) {
+async function createTask(user, projectId, input) {
   assertProjectAccess(user, projectId);
   assertAssigneeExists(input.assigneeId);
   const now = new Date().toISOString();
-  return store.tasks.insert({
+  const task = store.tasks.insert({
     id: newId(),
     projectId,
     title: input.title.trim(),
@@ -46,9 +49,28 @@ function createTask(user, projectId, input) {
     createdAt: now,
     updatedAt: now,
   });
+  await invalidate(TASK_LIST_PREFIX);
+  return task;
 }
 
-function listTasks(user, query, filters = {}) {
+/**
+ * List tasks visible to the caller, cached per user + query + filters.
+ * Access checks run before the cache lookup when a projectId is given,
+ * so a non-member still gets 403 rather than a cached empty list.
+ *
+ * @returns {Promise<import('../types').PaginatedResult<Task>>}
+ */
+async function listTasks(user, query, filters = {}) {
+  if (filters.projectId) assertProjectAccess(user, filters.projectId);
+  const key = buildListCacheKey('tasks:list', user, query, filters);
+  const cached = await cache.get(key);
+  if (cached) return cached;
+  const result = queryTasks(user, query, filters);
+  await cache.set(key, result);
+  return result;
+}
+
+function queryTasks(user, query, filters = {}) {
   let tasks;
   if (filters.projectId) {
     assertProjectAccess(user, filters.projectId);
@@ -72,7 +94,7 @@ function getTask(user, taskId) {
   return task;
 }
 
-function updateTask(user, taskId, patch) {
+async function updateTask(user, taskId, patch) {
   const task = getTaskOr404(taskId);
   const project = assertProjectAccess(user, task.projectId);
   const mayEdit =
@@ -87,10 +109,12 @@ function updateTask(user, taskId, patch) {
     if (patch[field] !== undefined) allowed[field] = patch[field];
   }
   if (allowed.title) allowed.title = allowed.title.trim();
-  return store.tasks.update(taskId, { ...allowed, updatedAt: new Date().toISOString() });
+  const updated = store.tasks.update(taskId, { ...allowed, updatedAt: new Date().toISOString() });
+  await invalidate(TASK_LIST_PREFIX);
+  return updated;
 }
 
-function deleteTask(user, taskId) {
+async function deleteTask(user, taskId) {
   const task = getTaskOr404(taskId);
   const project = assertProjectAccess(user, task.projectId);
   const mayDelete =
@@ -100,6 +124,7 @@ function deleteTask(user, taskId) {
     store.comments.delete(comment.id);
   }
   store.tasks.delete(taskId);
+  await invalidate(TASK_LIST_PREFIX);
 }
 
 module.exports = {

@@ -1,0 +1,11 @@
+node_modules
+.git
+.github
+.env
+*.log
+coverage
+tests
+assets
+db
+README.md
+.DS_Store

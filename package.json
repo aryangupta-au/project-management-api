@@ -1,18 +1,23 @@
 {
-    "author": "Aryan Gupta",
-    "description": "Project Management REST API built with Node.js built-in modules only \u2014 no npm dependencies.",
-    "engines": {
-        "node": ">=18"
-    },
-    "license": "MIT",
-    "main": "src/server.js",
-    "name": "task-manager-api",
-    "scripts": {
-        "dev": "node --watch src/server.js",
-        "seed": "SEED_DEMO=true node src/server.js",
-        "start": "node src/server.js",
-        "test": "node --test tests/*.test.js"
-    },
-    "type": "commonjs",
-    "version": "1.0.0"
+  "author": "Aryan Gupta",
+  "description": "Project Management REST API built with Node.js built-in modules only \u2014 layered architecture, TypeScript types, cache layer, PostgreSQL schema, Docker and OpenAPI docs.",
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "main": "src/server.js",
+  "name": "project-management-api",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "seed": "SEED_DEMO=true node src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "commonjs",
+  "version": "2.0.0",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
 }

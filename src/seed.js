@@ -10,7 +10,7 @@ const commentService = require('./services/commentService');
  * Demo credentials are for local exploration only — never use them in a
  * real deployment. First registered user is admin by the bootstrap rule.
  */
-function seedDemoData() {
+async function seedDemoData() {
   const { user: admin } = authService.register({
     name: 'Demo Admin', email: 'admin@example.com', password: 'DemoPass123!',
   });
@@ -18,20 +18,20 @@ function seedDemoData() {
     name: 'Demo Member', email: 'member@example.com', password: 'DemoPass123!',
   });
 
-  const project = projectService.createProject(admin, {
+  const project = await projectService.createProject(admin, {
     name: 'Website Relaunch',
     description: 'Redesign and relaunch the company website.',
     memberIds: [member.id],
   });
 
-  const task = taskService.createTask(admin, project.id, {
+  const task = await taskService.createTask(admin, project.id, {
     title: 'Design homepage mockup',
     description: 'First pass at the new homepage layout.',
     priority: 'high',
     assigneeId: member.id,
     dueDate: '2027-01-15',
   });
-  taskService.createTask(member, project.id, {
+  await taskService.createTask(member, project.id, {
     title: 'Write launch announcement',
     status: 'in_progress',
     priority: 'medium',

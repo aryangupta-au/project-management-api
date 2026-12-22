@@ -45,10 +45,10 @@ function listUsers(ctx) {
   sendList(ctx.res, items.map(publicUser), pagination);
 }
 
-function setUserRole(ctx) {
+async function setUserRole(ctx) {
   requireRole(ctx.user, 'admin');
   validate(ctx.body, { role: { required: true, enum: authService.ROLES } });
-  const user = authService.setUserRole(ctx.params.id, ctx.body.role);
+  const user = await authService.setUserRole(ctx.params.id, ctx.body.role);
   sendData(ctx.res, 200, { user: publicUser(user) });
 }
 

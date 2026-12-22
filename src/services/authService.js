@@ -3,6 +3,7 @@
 const { store } = require('../models/store');
 const { hashPassword, verifyPassword, generateToken, newId } = require('../utils/password');
 const { conflict, unauthorized, notFound } = require('../utils/errors');
+const { invalidate, PROJECT_LIST_PREFIX, TASK_LIST_PREFIX } = require('../cache');
 
 const TOKEN_TTL_MS = Number(process.env.TOKEN_TTL_MS) || 24 * 60 * 60 * 1000;
 const ROLES = ['admin', 'member'];
@@ -56,10 +57,13 @@ function listUsers() {
   return store.users.findAll();
 }
 
-function setUserRole(userId, role) {
+async function setUserRole(userId, role) {
   const user = store.users.findById(userId);
   if (!user) throw notFound('User');
-  return store.users.update(userId, { role, updatedAt: new Date().toISOString() });
+  const updated = store.users.update(userId, { role, updatedAt: new Date().toISOString() });
+  // Role determines list visibility, so cached lists are now stale.
+  await invalidate(PROJECT_LIST_PREFIX, TASK_LIST_PREFIX);
+  return updated;
 }
 
 module.exports = { register, login, logout, listUsers, setUserRole, ROLES };

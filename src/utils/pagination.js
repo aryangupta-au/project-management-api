@@ -4,14 +4,21 @@
  * Parse ?page=&limit=&sort=&order=&q= from a URLSearchParams.
  * `allowedSorts` whitelists sortable fields so clients cannot sort by
  * arbitrary internal properties.
+ *
+ * @param {URLSearchParams} searchParams
+ * @param {string[]} allowedSorts
+ * @param {string} [defaultSort]
+ * @returns {import('../types').ListQuery}
  */
 function parseListQuery(searchParams, allowedSorts, defaultSort = 'createdAt') {
-  const page = Math.max(1, parseInt(searchParams.get('page'), 10) || 1);
-  const rawLimit = parseInt(searchParams.get('limit'), 10) || 20;
+  const page = Math.max(1, parseInt(searchParams.get('page') ?? '', 10) || 1);
+  const rawLimit = parseInt(searchParams.get('limit') ?? '', 10) || 20;
   const limit = Math.min(100, Math.max(1, rawLimit));
   const sortParam = searchParams.get('sort');
-  const sort = allowedSorts.includes(sortParam) ? sortParam : defaultSort;
-  const order = searchParams.get('order') === 'asc' ? 'asc' : 'desc';
+  const sort = sortParam && allowedSorts.includes(sortParam) ? sortParam : defaultSort;
+  const order = /** @type {import('../types').SortOrder} */ (
+    searchParams.get('order') === 'asc' ? 'asc' : 'desc'
+  );
   const q = (searchParams.get('q') || '').trim().toLowerCase();
   return { page, limit, sort, order, q };
 }

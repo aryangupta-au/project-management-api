@@ -6,6 +6,7 @@ const tasks = require('../controllers/taskController');
 const comments = require('../controllers/commentController');
 const { sendData } = require('../utils/http');
 const { store } = require('../models/store');
+const { cache } = require('../cache');
 
 /**
  * Route table. `auth: true` routes run the bearer-token middleware before
@@ -22,9 +23,10 @@ const routes = [
           tasks: store.tasks.size,
           comments: store.comments.size,
         },
+        cache: { mode: cache.mode, ...cache.stats() },
       }) },
   { method: 'GET', pattern: '/', auth: false, handler: (ctx) =>
-      sendData(ctx.res, 200, { name: 'Task Manager API', version: '1.0.0', docs: 'See README.md' }) },
+      sendData(ctx.res, 200, { name: 'Project Management API', version: '2.0.0', docs: 'See README.md and openapi.yaml' }) },
 
   // Auth & users
   { method: 'POST', pattern: '/auth/register', auth: false, handler: auth.register },

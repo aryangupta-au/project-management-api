@@ -15,15 +15,15 @@ const createSchema = {
 };
 const updateSchema = { ...createSchema, title: { minLength: 2, maxLength: 160 } };
 
-function create(ctx) {
+async function create(ctx) {
   validate(ctx.body, createSchema);
-  const task = taskService.createTask(ctx.user, ctx.params.projectId, ctx.body);
+  const task = await taskService.createTask(ctx.user, ctx.params.projectId, ctx.body);
   sendData(ctx.res, 201, { task });
 }
 
-function list(ctx) {
+async function list(ctx) {
   const query = parseListQuery(ctx.searchParams, ['createdAt', 'updatedAt', 'title', 'dueDate', 'priority']);
-  const { items, pagination } = taskService.listTasks(ctx.user, query, {
+  const { items, pagination } = await taskService.listTasks(ctx.user, query, {
     projectId: ctx.params.projectId || ctx.searchParams.get('projectId') || undefined,
     status: ctx.searchParams.get('status') || undefined,
     priority: ctx.searchParams.get('priority') || undefined,
@@ -36,13 +36,13 @@ function get(ctx) {
   sendData(ctx.res, 200, { task: taskService.getTask(ctx.user, ctx.params.id) });
 }
 
-function update(ctx) {
+async function update(ctx) {
   validate(ctx.body, updateSchema);
-  sendData(ctx.res, 200, { task: taskService.updateTask(ctx.user, ctx.params.id, ctx.body) });
+  sendData(ctx.res, 200, { task: await taskService.updateTask(ctx.user, ctx.params.id, ctx.body) });
 }
 
-function remove(ctx) {
-  taskService.deleteTask(ctx.user, ctx.params.id);
+async function remove(ctx) {
+  await taskService.deleteTask(ctx.user, ctx.params.id);
   sendData(ctx.res, 200, { message: 'Task deleted' });
 }
 

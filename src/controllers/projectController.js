@@ -18,14 +18,14 @@ const updateSchema = {
   memberIds: { isArray: true },
 };
 
-function create(ctx) {
+async function create(ctx) {
   validate(ctx.body, createSchema);
-  sendData(ctx.res, 201, { project: projectService.createProject(ctx.user, ctx.body) });
+  sendData(ctx.res, 201, { project: await projectService.createProject(ctx.user, ctx.body) });
 }
 
-function list(ctx) {
+async function list(ctx) {
   const query = parseListQuery(ctx.searchParams, ['createdAt', 'updatedAt', 'name']);
-  const { items, pagination } = projectService.listProjects(ctx.user, query, {
+  const { items, pagination } = await projectService.listProjects(ctx.user, query, {
     status: ctx.searchParams.get('status') || undefined,
   });
   sendList(ctx.res, items, pagination);
@@ -35,13 +35,13 @@ function get(ctx) {
   sendData(ctx.res, 200, { project: projectService.getProject(ctx.user, ctx.params.id) });
 }
 
-function update(ctx) {
+async function update(ctx) {
   validate(ctx.body, updateSchema);
-  sendData(ctx.res, 200, { project: projectService.updateProject(ctx.user, ctx.params.id, ctx.body) });
+  sendData(ctx.res, 200, { project: await projectService.updateProject(ctx.user, ctx.params.id, ctx.body) });
 }
 
-function remove(ctx) {
-  projectService.deleteProject(ctx.user, ctx.params.id);
+async function remove(ctx) {
+  await projectService.deleteProject(ctx.user, ctx.params.id);
   sendData(ctx.res, 200, { message: 'Project deleted' });
 }
 
